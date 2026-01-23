@@ -7,9 +7,24 @@ use ApiPlatform\Metadata\ApiResource;
 use App\Repository\CategoryRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\Post;
+use ApiPlatform\Metadata\Put;
+use ApiPlatform\Metadata\GetCollection;
+
+// #[ApiResource(
+//     operations: [
+//         new GetCollection(),
+//         new Post(),          
+//         new Get(),           
+//         new Put()            
+//     ]
+// )]
+
+
+
 
 #[ORM\Entity(repositoryClass: CategoryRepository::class)]
-#[ApiResource]
 class Category
 {
     #[ORM\Id]
