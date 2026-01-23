@@ -10,6 +10,12 @@ use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
 
+use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
+use ApiPlatform\Doctrine\Orm\Filter\RangeFilter;
+use ApiPlatform\Doctrine\Orm\Filter\OrderFilter;
+use ApiPlatform\Metadata\ApiFilter;
+
+
 #[ApiResource(
     operations: [
         new GetCollection(), // GET /api/tools
@@ -18,6 +24,20 @@ use ApiPlatform\Metadata\Put;
         new Put()            // PUT /api/tools/{id}
     ]
 )]
+
+#[ApiFilter(SearchFilter::class, properties: [
+    'ownerDepartment' => 'exact',
+    'status' => 'exact',
+    'category' => 'exact',
+])]
+#[ApiFilter(RangeFilter::class, properties: [
+    'monthlyCost'
+])]
+#[ApiFilter(OrderFilter::class, properties: [
+    'monthlyCost',
+    'name',
+    'createdAt'
+])]
 
 #[ORM\Entity(repositoryClass: ToolRepository::class)]
 class Tool
@@ -39,8 +59,9 @@ class Tool
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $websiteUrl = null;
 
-    #[ORM\Column]
-    private ?int $categoryId = null;
+    #[ORM\ManyToOne(targetEntity: Category::class, inversedBy: 'tools')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Category $category = null;
 
     #[ORM\Column]
     private ?float $monthlyCost = null;
@@ -51,7 +72,8 @@ class Tool
     #[ORM\Column(length: 255)]
     private ?string $ownerDepartment = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 20)]
+    #[Assert\Choice(choices: ['active', 'deprecated', 'trial'])]
     private ?string $status = null;
 
     #[ORM\Column]
@@ -113,15 +135,14 @@ class Tool
         return $this;
     }
 
-    public function getCategoryId(): ?int
+    public function getCategory(): ?Category
     {
-        return $this->categoryId;
+        return $this->category;
     }
 
-    public function setCategoryId(int $categoryId): static
+    public function setCategory(?Category $category): static
     {
-        $this->categoryId = $categoryId;
-
+        $this->category = $category;
         return $this;
     }
 

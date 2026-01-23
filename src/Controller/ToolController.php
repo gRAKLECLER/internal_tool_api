@@ -25,24 +25,50 @@ class ToolController extends AbstractController
         $this->validator = $validator;
     }
 
-    // ----------------------------
-    // GET /api/tools
-    // ----------------------------
-    #[Route('', name: 'api_tools_index', methods: ['GET'])]
-    public function index(Request $request): JsonResponse
-    {
-        $tools = $this->toolRepository->findAll();
 
-        $data = [];
-        foreach ($tools as $tool) {
-            $data[] = $this->serializeTool($tool);
-        }
+    #[Route('/api/tools', methods: ['GET'])]
+    public function index(Request $request, ToolRepository $repo): JsonResponse
+    {
+        $filters = [
+            'department' => $request->query->get('department'),
+            'status' => $request->query->get('status'),
+            'category' => $request->query->get('category'),
+            'min_cost' => $request->query->get('min_cost'),
+            'max_cost' => $request->query->get('max_cost'),
+        ];
+
+        $page = max(1, (int) $request->query->get('page', 1));
+        $limit = min(50, (int) $request->query->get('limit', 10));
+        $sort = $request->query->get('sort');
+        $order = $request->query->get('order', 'asc');
+
+        $tools = $repo->findFiltered($filters, $limit, $sort, $order);
+
+        $data = array_map(fn($tool) => [
+            'id' => $tool->getId(),
+            'name' => $tool->getName(),
+            'description' => $tool->getDescription(),
+            'vendor' => $tool->getVendor(),
+            'category' => [
+                'id' => $tool->getCategory()?->getId(),
+                'name' => $tool->getCategory()?->getName()
+            ],
+            'monthly_cost' => $tool->getMonthlyCost(),
+            'owner_department' => $tool->getOwnerDepartment(),
+            'status' => $tool->getStatus(),
+            'website_url' => $tool->getWebsiteUrl(),
+            'active_users_count' => $tool->getActiveUsersCount(),
+            'created_at' => $tool->getCreatedAt()?->format(DATE_ATOM),
+        ], $tools);
 
         return $this->json([
             'data' => $data,
-            'total' => count($tools),
+            'total' => $repo->countAll(),
+            'filtered' => $repo->countFiltered($filters),
+            'filters_applied' => array_filter($filters),
         ]);
     }
+
 
     // ----------------------------
     // GET /api/tools/{id}
