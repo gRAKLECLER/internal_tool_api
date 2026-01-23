@@ -59,9 +59,8 @@ class Tool
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $websiteUrl = null;
 
-    #[ORM\ManyToOne(targetEntity: Category::class, inversedBy: 'tools')]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?Category $category = null;
+    #[ORM\Column]
+    private ?int $categoryId = null;
 
     #[ORM\Column]
     private ?float $monthlyCost = null;
@@ -135,14 +134,15 @@ class Tool
         return $this;
     }
 
-    public function getCategory(): ?Category
+    public function getCategoryId(): ?int
     {
-        return $this->category;
+        return $this->categoryId;
     }
 
-    public function setCategory(?Category $category): static
+    public function setCategoryId(int $categoryId): static
     {
-        $this->category = $category;
+        $this->categoryId = $categoryId;
+
         return $this;
     }
 

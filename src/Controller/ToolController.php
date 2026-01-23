@@ -49,10 +49,7 @@ class ToolController extends AbstractController
             'name' => $tool->getName(),
             'description' => $tool->getDescription(),
             'vendor' => $tool->getVendor(),
-            'category' => [
-                'id' => $tool->getCategory()?->getId(),
-                'name' => $tool->getCategory()?->getName()
-            ],
+            'category' => $tool->getCategory(),
             'monthly_cost' => $tool->getMonthlyCost(),
             'owner_department' => $tool->getOwnerDepartment(),
             'status' => $tool->getStatus(),
